@@ -1,12 +1,29 @@
 % \iffalse meta-comment
 %
-% l3variableaccents: width-adaptive math accents (expl3).
+% variableaccents: width-adaptive math accents (expl3).
+%
+% Copyright (C) 2026 Zunbeltz Izaola and Paulo Ney de Souza
 %
 % Based on a patch by Steven B. Segletes:
 %   https://tex.stackexchange.com/questions/739965
 %
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+% The latest version of this license is in
+%   https://www.latex-project.org/lppl.txt
+% and version 1.3c or later is part of all distributions of LaTeX
+% version 2008 or later.
+%
+% This work has the LPPL maintenance status `maintained'.
+%
+% The Current Maintainer of this work is Zunbeltz Izaola.
+%
+% This work consists of the files variableaccents.dtx and
+% variableaccents.ins, and the derived file variableaccents.sty.
+%
 % The package is generated from this file with
-%   tex l3variableaccents.ins
+%   tex variableaccents.ins
 % and the documentation with
 %   l3build doc
 %
@@ -15,7 +32,7 @@
 % \iffalse
 %<*driver>
 \documentclass[full]{l3doc}
-\usepackage{l3variableaccents}
+\usepackage{variableaccents}
 \begin{document}
   \DocInput{\jobname.dtx}
 \end{document}
@@ -23,12 +40,14 @@
 % \fi
 %
 % \title{^^A
-%   The \pkg{l3variableaccents} package\\ Width-adaptive math accents^^A
+%   The \pkg{variableaccents} package\\ Width-adaptive math accents^^A
 % }
 % \author{^^A
 %   Zunbeltz Izaola^^A
+%   \and
+%   Paulo Ney de Souza^^A
 % }
-% \date{Released 2026-12-15}
+% \date{Released 2026-12-15, version 1.0}
 %
 % \maketitle
 %
@@ -70,7 +89,7 @@
 % With the standard fonts there are two widths, so the |w| and |ww|
 % variants use the same command:
 % \begin{verbatim}
-% \usepackage{l3variableaccents}
+% \usepackage{variableaccents}
 % \NewVariableAccent\vbar[w=\overline, ww=\overline]{bar}
 % \NewVariableAccent\vhat[plain=\hat, w=\widehat, ww=\widehat]{}
 % \VarAccentsAssign{plain}{i, x, \alpha}
@@ -178,7 +197,7 @@
 % Options can be given when loading the package or later with
 % \cs{VarAccentsSetup}:
 % \begin{verbatim}
-% \usepackage[bad-input=error]{l3variableaccents}
+% \usepackage[bad-input=error]{variableaccents}
 % \VarAccentsSetup{bad-input=warning}
 % \end{verbatim}
 %
@@ -194,7 +213,7 @@
 %
 % \begin{implementation}
 %
-% \section{\pkg{l3variableaccents} implementation}
+% \section{\pkg{variableaccents} implementation}
 %
 %    \begin{macrocode}
 %<*package>
@@ -206,7 +225,7 @@
 %
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2023-06-01]
-\ProvidesExplPackage{l3variableaccents}{2026-12-15}{1.3}
+\ProvidesExplPackage{variableaccents}{2026-12-15}{1.0}
   {Generic width-adaptive math accents}
 %    \end{macrocode}
 %
@@ -265,24 +284,24 @@
 % \subsection{Messages}
 %
 %    \begin{macrocode}
-\msg_new:nnnn { l3variableaccents } { bad-input }
+\msg_new:nnnn { variableaccents } { bad-input }
   { Bad~input~'#2'~for~#1. }
   {
     The~argument~must~be~a~single~supported~character.~
     Add~it~with~\iow_char:N \\VarAccentsAssign~if~it~is~missing.
   }
 
-\msg_new:nnn { l3variableaccents } { unknown-variant }
+\msg_new:nnn { variableaccents } { unknown-variant }
   { Unknown~variant~'#1'.~Use~ww,~w~or~plain. }
 
-\msg_new:nnnn { l3variableaccents } { missing-command }
+\msg_new:nnnn { variableaccents } { missing-command }
   { No~command~for~variant~'#2'~of~#1. }
   {
     The~accent~name~is~empty,~so~every~variant~needs~a~command:~
     give~the~keys~plain,~w~and~ww.
   }
 
-\msg_new:nnnn { l3variableaccents } { reassigned }
+\msg_new:nnnn { variableaccents } { reassigned }
   {
     Character~'#1'~is~already~assigned~to~variant~'#2';~
     cannot~assign~it~to~'#3'.
@@ -314,7 +333,7 @@
                 \tl_if_eq:NNF \l_@@_old_prefix_tl
                   \l_@@_prefix_tl
                   {
-                    \msg_fatal:nneee { l3variableaccents } { reassigned }
+                    \msg_fatal:nneee { variableaccents } { reassigned }
                       { \l_@@_key_str }
                       { \@@_variant_name:V \l_@@_old_prefix_tl }
                       { \@@_variant_name:V \l_@@_prefix_tl }
@@ -324,7 +343,7 @@
               \l_@@_key_str \l_@@_prefix_tl
           }
       }
-      { \msg_error:nnn { l3variableaccents } { unknown-variant } {#1} }
+      { \msg_error:nnn { variableaccents } { unknown-variant } {#1} }
   }
 \cs_generate_variant:Nn \prop_gput:Nnn { NVV }
 \cs_generate_variant:Nn \msg_fatal:nnnnn { nneee }
@@ -355,7 +374,7 @@
       \tl_clear:N \l_@@_cmd_plain_tl
       \tl_clear:N \l_@@_cmd_w_tl
       \tl_clear:N \l_@@_cmd_ww_tl
-      \keys_set:nn { l3variableaccents / accent } {#2}
+      \keys_set:nn { variableaccents / accent } {#2}
       \@@_store:Nnnn #1 { plain } { } {#3}
       \@@_store:Nnnn #1 { w }     { w } {#3}
       \@@_store:Nnnn #1 { ww }    { ww } {#3}
@@ -380,7 +399,7 @@
       {
         \tl_if_blank:nTF {#4}
           {
-            \msg_error:nnen { l3variableaccents } { missing-command }
+            \msg_error:nnen { variableaccents } { missing-command }
               { \token_to_str:N #1 } {#2}
           }
           {
@@ -420,7 +439,7 @@
       }
       {
         \use:c { msg_ \l_@@_bad_input_tl :nnee }
-          { l3variableaccents } { bad-input }
+          { variableaccents } { bad-input }
           { \token_to_str:N #1 } { \l_@@_key_str }
         \mbox { ERROR:~bad~input:~\tl_to_str:n {#2} }
       }
@@ -435,18 +454,18 @@
 % \subsection{Options}
 %
 %    \begin{macrocode}
-\keys_define:nn { l3variableaccents }
+\keys_define:nn { variableaccents }
   {
     bad-input .choices:nn = { warning , error , none }
       { \tl_set_eq:NN \l_@@_bad_input_tl \l_keys_choice_tl } ,
     bad-input .initial:n = warning ,
   }
-\ProcessKeyOptions [ l3variableaccents ]
+\ProcessKeyOptions [ variableaccents ]
 %    \end{macrocode}
 %
 % The keys of the optional argument of \cs{NewVariableAccent}.
 %    \begin{macrocode}
-\keys_define:nn { l3variableaccents / accent }
+\keys_define:nn { variableaccents / accent }
   {
     plain .tl_set:N = \l_@@_cmd_plain_tl ,
     w     .tl_set:N = \l_@@_cmd_w_tl ,
@@ -459,7 +478,7 @@
 % \begin{macro}{\VarAccentsSetup, \VarAccentsAssign, \NewVariableAccent}
 %    \begin{macrocode}
 \NewDocumentCommand \VarAccentsSetup { m }
-  { \keys_set:nn { l3variableaccents } {#1} }
+  { \keys_set:nn { variableaccents } {#1} }
 
 \NewDocumentCommand \VarAccentsAssign { m m }
   { \@@_assign:nn {#1} {#2} }

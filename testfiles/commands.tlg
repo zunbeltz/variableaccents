@@ -43,7 +43,7 @@ alt(c)
 ============================================================
 TEST 7: Empty name and a missing key
 ============================================================
-! Package l3variableaccents Error: No command for variant 'w' of \VF.
+! Package variableaccents Error: No command for variant 'w' of \VF.
 For immediate help type H <return>.
  ...                                              
 l. ...}
@@ -54,16 +54,16 @@ wwacc(c)
 ============================================================
 TEST 8: Unknown key
 ============================================================
-! LaTeX Error: The key 'l3variableaccents/accent/www' is unknown and is being ignored.
+! LaTeX Error: The key 'variableaccents/accent/www' is unknown and is being ignored.
 For immediate help type H <return>.
  ...                                              
 l. ...}
-The module 'l3variableaccents/accent' does not have a key called 'l3variableaccents/accent/www'.
+The module 'variableaccents/accent' does not have a key called 'variableaccents/accent/www'.
 Check that you have spelled the key name correctly.
 wwacc(c)
 ============================================================
 ============================================================
 TEST 9: Bad input still reported with the command name
 ============================================================
-Package l3variableaccents Warning: Bad input 'q' for \VB.
+Package variableaccents Warning: Bad input 'q' for \VB.
 ============================================================

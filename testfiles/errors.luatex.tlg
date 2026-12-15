@@ -3,7 +3,7 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: Unsupported character
 ============================================================
-Package l3variableaccents Warning: Bad input 'q' for \VA.
+Package variableaccents Warning: Bad input 'q' for \VA.
 > \box...=
 \hbox(7.05+1.94)x97.79999, direction TLT
 .\hbox(7.05+1.94)x97.79999, direction TLT
@@ -38,7 +38,7 @@ l. ...}
 ============================================================
 TEST 2: More than one token
 ============================================================
-Package l3variableaccents Warning: Bad input 'ab' for \VA.
+Package variableaccents Warning: Bad input 'ab' for \VA.
 > \box...=
 \hbox(7.05+1.94)x103.07999, direction TLT
 .\hbox(7.05+1.94)x103.07999, direction TLT
@@ -74,7 +74,7 @@ l. ...}
 ============================================================
 TEST 3: Bad input containing a math-only command
 ============================================================
-Package l3variableaccents Warning: Bad input '\vartheta x' for \VA.
+Package variableaccents Warning: Bad input '\vartheta x' for \VA.
 > \box...=
 \hbox(7.5+2.5)x142.54999, direction TLT
 .\hbox(7.5+2.5)x142.54999, direction TLT
@@ -122,7 +122,7 @@ l. ...}
 ============================================================
 TEST 4: Empty argument
 ============================================================
-Package l3variableaccents Warning: Bad input '' for \VA.
+Package variableaccents Warning: Bad input '' for \VA.
 > \box...=
 \hbox(7.05+1.94)x92.51999, direction TLT
 .\hbox(7.05+1.94)x92.51999, direction TLT
@@ -156,7 +156,7 @@ l. ...}
 ============================================================
 TEST 5: bad-input=error raises an error
 ============================================================
-! Package l3variableaccents Error: Bad input 'q' for \VA.
+! Package variableaccents Error: Bad input 'q' for \VA.
 For immediate help type H <return>.
  ...                                              
 l. ...}
@@ -169,22 +169,22 @@ TEST 6: bad-input=none is silent
 ============================================================
 TEST 7: Invalid bad-input value
 ============================================================
-! LaTeX Error: Key 'l3variableaccents/bad-input' accepts only a fixed set of choices.
+! LaTeX Error: Key 'variableaccents/bad-input' accepts only a fixed set of choices.
 For immediate help type H <return>.
  ...                                              
 l. ...}
-The key 'l3variableaccents/bad-input' only accepts predefined values, and 'fatal' is not one of these.
-Package l3variableaccents Warning: Bad input 'q' for \VA.
+The key 'variableaccents/bad-input' only accepts predefined values, and 'fatal' is not one of these.
+Package variableaccents Warning: Bad input 'q' for \VA.
 ============================================================
 ============================================================
 TEST 8: Unknown variant
 ============================================================
-! Package l3variableaccents Error: Unknown variant 'www'. Use ww, w or plain.
+! Package variableaccents Error: Unknown variant 'www'. Use ww, w or plain.
 Type <return> to continue.
  ...                                              
 l. ...}
 LaTeX does not know anything more about this error, sorry.
 Try typing <return> to proceed.
 If that doesn't work, type X <return> to quit.
-Package l3variableaccents Warning: Bad input 'z' for \VA.
+Package variableaccents Warning: Bad input 'z' for \VA.
 ============================================================

@@ -3,7 +3,7 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: Package option bad-input=error
 ============================================================
-! Package l3variableaccents Error: Bad input 'q' for \VA.
+! Package variableaccents Error: Bad input 'q' for \VA.
 For immediate help type H <return>.
  ...                                              
 l. ...}

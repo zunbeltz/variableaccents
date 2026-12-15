@@ -1,120 +1,98 @@
-# l3variableaccents
+# variableaccents
 
-Width-adaptive math accents for LaTeX (expl3).
+Width-adaptive math accents for LaTeX.
 
-Some math fonts provide each accent in several widths, e.g. `\bar`,
-`\wbar` and `\wwbar`. This package picks the right width for the
-character being accented, from a table of characters you assign.
+Version 1.0, 2026-12-15.
+
+Many accents come in more than one width: `\bar` and `\overline`, `\hat`
+and `\widehat`, and some math fonts provide a third, very wide version.
+Which width looks right depends on the character under the accent.
+
+The `variableaccents` package defines *adaptive accents*: commands that
+take a single character and typeset it with the accent width assigned to
+that character in a table you fill.
+
+```latex
+\usepackage{variableaccents}
+
+% Use \bar for narrow characters and \overline for wide ones
+\NewVariableAccent\vbar[w=\overline, ww=\overline]{bar}
+
+% Assign characters to a variant: plain (normal), w (wide), ww (very wide)
+\VarAccentsAssign{plain}{i, x, \alpha}
+\VarAccentsAssign{w}{m, W}
+\VarAccentsAssign{ww}{\Gamma}
+
+$\vbar{i} + \vbar{W}$
+```
+
+With a font whose accents are named `\<name>`, `\w<name>` and
+`\ww<name>`, the name alone is enough: `\NewVariableAccent\vbar{bar}`.
+
+See the documentation (`texdoc variableaccents`) for the full interface:
+`\NewVariableAccent`, `\VarAccentsAssign`, `\VarAccentsSetup` and the
+`bad-input` option.
+
+The package is written in expl3 and needs LaTeX 2023-06-01 or later.
+
+## Authors
+
+Zunbeltz Izaola and Paulo Ney de Souza.
 
 Based on a patch by Steven B. Segletes:
 <https://tex.stackexchange.com/questions/739965>
 
-## Usage
+## License
 
-```latex
-\usepackage{l3variableaccents}
+Copyright (C) 2026 Zunbeltz Izaola and Paulo Ney de Souza.
 
-% New adaptive accent: needs \wwbar, \wbar and \bar to exist.
-\NewVariableAccent\varbar{bar}
+This work may be distributed and/or modified under the conditions of the
+LaTeX Project Public License, either version 1.3c of this license or (at
+your option) any later version. The latest version of this license is in
+<https://www.latex-project.org/lppl.txt>.
 
-% Assign characters to a variant: plain, w or ww.
-\VarAccentsAssign{plain}{a, b, \delta}
-\VarAccentsAssign{w}{f, k, \alpha}
-\VarAccentsAssign{ww}{m, W, \Gamma}
+This work has the LPPL maintenance status `maintained`. The Current
+Maintainer of this work is Zunbeltz Izaola.
 
-$\varbar{a} \varbar{\alpha} \varbar{W}$
-```
-
-- `\NewVariableAccent{<command>}[<variant commands>]{<name>}` defines
-  `<command>{<char>}`, which typesets `<char>` with the command of its
-  variant. By default these are `\<name>`, `\w<name>` and `\ww<name>`.
-- `\VarAccentsAssign{<variant>}{<comma list>}` adds characters to the
-  table. The table is shared by all adaptive accents.
-- A character belongs to only one variant. Moving it to a different
-  variant is a fatal error. Assigning it again to the same variant is
-  allowed.
-- An unsupported character or a multi-token argument prints
-  `ERROR: bad input: <input>` in the document and writes a warning to the
-  log.
-
-### Choosing the command of each variant
-
-The optional argument of `\NewVariableAccent` sets the command of a
-variant with the keys `plain`, `w` (wide) and `ww` (very wide). Variants
-without a key keep the default from `<name>`:
-
-```latex
-% \bar, \wbar and \overline instead of \wwbar
-\NewVariableAccent\varbar[ww=\overline]{bar}
-
-% No name: give all three commands
-\NewVariableAccent\varhat[plain=\hat, w=\widehat, ww=\widehat]{}
-
-% Several tokens: use braces
-\NewVariableAccent\vartilde[ww={\overset{\sim}}]{tilde}
-```
-
-- A value may be any tokens that take the character as their last
-  argument.
-- Commands are looked up when the accent is used, so they may be defined
-  after `\NewVariableAccent`, e.g. by a font package loaded later.
-- With an empty `<name>`, a missing key is an error.
-
-The package defines no accents and no characters itself. For example,
-`variable-accents.sty` uses it for the MathTime Professional 2 accents
-`\barmtp`, `\hatmtp` and `\tildemtp`.
-
-## Options
-
-| Option | Values | Default |
-|---|---|---|
-| `bad-input` | `warning`, `error`, `none` | `warning` |
-
-`bad-input` sets how bad input is reported in the log. `error` is useful
-to catch mistakes in a book, but stops runs that use `-halt-on-error`.
-Set it as a package option, `\usepackage[bad-input=error]{l3variableaccents}`,
-or anywhere with `\VarAccentsSetup{bad-input=error}`.
-
-## Files and installation
+## Files
 
 | File | Purpose |
 |---|---|
-| `l3variableaccents.dtx` | Source: code and documentation (l3doc). Edit this one. |
-| `l3variableaccents.ins` | Generates `l3variableaccents.sty` from the `.dtx`. |
-| `l3variableaccents.sty` | Generated; not in git. |
+| `variableaccents.dtx` | Source: code and documentation |
+| `variableaccents.ins` | Generates `variableaccents.sty` from the `.dtx` |
+| `variableaccents.pdf` | Documentation |
+| `README.md` | This file |
+
+## Installation
+
+Once released on CTAN, the package is installed by TeX Live and MiKTeX.
+To install it by hand, run
 
 ```sh
-tex l3variableaccents.ins      # generate the .sty here
-l3build doc                    # documentation: l3variableaccents.pdf
-l3build install --full         # .sty, .dtx/.ins and PDF into ~/texmf
-texdoc l3variableaccents       # open the installed documentation
+tex variableaccents.ins
 ```
 
-After changing the `.dtx`, run `l3build install` again so documents use
-the new version.
+and put the generated `variableaccents.sty` where TeX can find it, e.g.
+`~/texmf/tex/latex/variableaccents/`.
 
-Do not replace `~/texmf/tex/latex/l3variableaccents` with a symlink to
-this folder: `l3build install` empties that folder first and would delete
-the sources through the link.
+## Development
 
-## Tests
-
-The tests use l3build and need no special fonts: the accent commands are
-mocks that write to the log (`testfiles/support/helpers.tex`).
-
-| Test | What it checks |
-|---|---|
-| `lookup` | Variant selection, shared table, spaces in arguments and lists, repeated assignments |
-| `errors` | Bad input (unsupported, several tokens, math command, empty), `bad-input` values set with `\VarAccentsSetup`, unknown variant |
-| `options` | `bad-input=error` as a package option |
-| `commands` | Variant commands from the optional argument of `\NewVariableAccent`: defaults, overrides, empty name, missing and unknown keys |
-| `reassign` | Moving a character to another variant stops the run |
+The package is built and tested with
+[l3build](https://ctan.org/pkg/l3build):
 
 ```sh
-l3build check      # run all tests (pdfTeX and LuaTeX)
-l3build save <t>   # accept the current output of test <t>
-l3build clean      # remove build/
+l3build check            # run the tests (pdfTeX and LuaTeX)
+l3build doc              # typeset variableaccents.pdf
+l3build install --full   # install .sty, sources and PDF into TEXMFHOME
+l3build tag [version]    # write version and date into the .dtx
+l3build ctan             # build variableaccents-ctan.zip for upload
 ```
 
-`errors` has a separate LuaTeX reference (`errors.luatex.tlg`) because
-LuaTeX prints box dimensions with different precision.
+The tests in `testfiles/` need no special fonts: the accent commands are
+mocks that write to the log (`testfiles/support/helpers.tex`). `errors`
+has a separate LuaTeX reference (`errors.luatex.tlg`) because LuaTeX
+prints box dimensions with different precision.
+
+Do not replace `~/texmf/tex/latex/variableaccents` with a symlink to the
+source folder: `l3build install` empties that folder first and would
+delete the sources through the link.

@@ -1,6 +1,6 @@
 \input{regression-test}
 \documentclass{article}
-\usepackage{l3variableaccents}
+\usepackage{variableaccents}
 \input{helpers}
 \MockAccent{acc}
 \NewVariableAccent\VA{acc}
