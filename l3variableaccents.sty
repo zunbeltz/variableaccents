@@ -38,14 +38,22 @@
 %%
 %% Bad input
 %% ---------
-%% An unsupported character or a multi-token argument raises a LaTeX error
-%% (so it is visible in the log) and prints "ERROR: bad input: <input>"
-%% in the output. The input is printed verbatim, so math-only commands
-%% such as \vartheta in a bad argument do not break compilation.
+%% An unsupported character or a multi-token argument prints
+%% "ERROR: bad input: <input>" in the output and, by default, writes a
+%% warning to the log. The input is printed verbatim, so math-only
+%% commands such as \vartheta in a bad argument do not break compilation.
+%%
+%% Options
+%% -------
+%%   bad-input = warning | error | none     (default: warning)
+%%       What to report in the log for bad input. "error" raises a LaTeX
+%%       error (useful to catch bad input in a book; stops a run with
+%%       -halt-on-error). Set it as a package option or with
+%%       \VarAccentsSetup{bad-input=error}.
 %% ---------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}[2023-06-01]
-\ProvidesExplPackage{l3variableaccents}{2026-12-15}{1.1}
+\ProvidesExplPackage{l3variableaccents}{2026-12-15}{1.2}
   {Generic width-adaptive math accents}
 
 % ---------------------------------------------------------------------------
@@ -59,6 +67,10 @@
 % Valid variant names mapped to their command prefix.
 \prop_const_from_keyval:Nn \c__varaccents_prefix_prop
   { ww = ww , w = w , plain = { } }
+
+% How bad input is reported: warning, error or none.
+\tl_new:N  \l__varaccents_bad_input_tl
+\tl_set:Nn \l__varaccents_bad_input_tl { warning }
 
 \tl_new:N  \l__varaccents_prefix_tl
 \tl_new:N  \l__varaccents_old_prefix_tl
@@ -136,17 +148,35 @@
       \l__varaccents_prefix_tl
       { \use:c { \l__varaccents_prefix_tl #2 } { \tl_trim_spaces:n {#3} } }
       {
-        \msg_error:nnee { l3variableaccents } { bad-input }
+        \use:c { msg_ \l__varaccents_bad_input_tl :nnee }
+          { l3variableaccents } { bad-input }
           { \token_to_str:N #1 } { \l__varaccents_key_str }
         \mbox { ERROR:~bad~input:~\tl_to_str:n {#3} }
       }
   }
 \cs_generate_variant:Nn \tl_to_str:n { e }
-\cs_generate_variant:Nn \msg_error:nnnn { nnee }
+\cs_generate_variant:Nn \msg_error:nnnn   { nnee }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnee }
+\cs_generate_variant:Nn \msg_none:nnnn    { nnee }
+
+% ---------------------------------------------------------------------------
+% Options
+% ---------------------------------------------------------------------------
+
+\keys_define:nn { l3variableaccents }
+  {
+    bad-input .choices:nn = { warning , error , none }
+      { \tl_set_eq:NN \l__varaccents_bad_input_tl \l_keys_choice_tl } ,
+    bad-input .initial:n = warning ,
+  }
+\ProcessKeyOptions [ l3variableaccents ]
 
 % ---------------------------------------------------------------------------
 % User commands
 % ---------------------------------------------------------------------------
+
+\NewDocumentCommand \VarAccentsSetup { m }
+  { \keys_set:nn { l3variableaccents } {#1} }
 
 \NewDocumentCommand \VarAccentsAssign { m m }
   { \__varaccents_assign:nn {#1} {#2} }

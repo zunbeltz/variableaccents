@@ -1,0 +1,53 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{l3variableaccents}
+\input{helpers}
+\MockAccent{acc}
+\NewVariableAccent\VA{acc}
+\VarAccentsAssign{plain}{a}
+\begin{document}
+\START
+
+\TEST{Unsupported character}{
+  \setbox0=\hbox{\VA{q}}
+  \showbox0
+}
+
+\TEST{More than one token}{
+  \setbox0=\hbox{\VA{ab}}
+  \showbox0
+}
+
+\TEST{Bad input containing a math-only command}{
+  \setbox0=\hbox{\VA{\vartheta x}}
+  \showbox0
+}
+
+\TEST{Empty argument}{
+  \setbox0=\hbox{\VA{}}
+  \showbox0
+}
+
+\TEST{bad-input=error raises an error}{
+  \VarAccentsSetup{bad-input=error}
+  \setbox0=\hbox{\VA{q}}
+  \VarAccentsSetup{bad-input=warning}
+}
+
+\TEST{bad-input=none is silent}{
+  \VarAccentsSetup{bad-input=none}
+  \setbox0=\hbox{\VA{q}}
+  \VarAccentsSetup{bad-input=warning}
+}
+
+\TEST{Invalid bad-input value}{
+  \VarAccentsSetup{bad-input=fatal}
+  \setbox0=\hbox{\VA{q}}
+}
+
+\TEST{Unknown variant}{
+  \VarAccentsAssign{www}{z}
+  \VA{z}
+}
+
+\END

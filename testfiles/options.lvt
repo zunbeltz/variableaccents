@@ -1,0 +1,16 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage[bad-input=error]{l3variableaccents}
+\input{helpers}
+\MockAccent{acc}
+\NewVariableAccent\VA{acc}
+\VarAccentsAssign{plain}{a}
+\begin{document}
+\START
+
+\TEST{Package option bad-input=error}{
+  \setbox0=\hbox{\VA{q}}
+  \VA{a}
+}
+
+\END
