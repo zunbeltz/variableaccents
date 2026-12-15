@@ -1,0 +1,15 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Moving a character to another variant is fatal
+============================================================
+! Fatal Package l3variableaccents Error: Character 'f' is already assigned to variant 'w'; cannot assign it to 'plain'.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+A character may belong to only one variant. Remove one of the two \VarAccentsAssign entries.
+This is a fatal error: LaTeX will abort.
+! Emergency stop.
+<read *> 
+l. ...}
+*** (cannot \read from terminal in nonstop modes)

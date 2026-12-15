@@ -1,0 +1,48 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{l3variableaccents}
+\input{helpers}
+\MockAccent{acca}
+\MockAccent{accb}
+\NewVariableAccent\VA{acca}
+\NewVariableAccent\VB{accb}
+\begin{document}
+\START
+
+\TEST{Each variant selects its command}{
+  \VarAccentsAssign{plain}{a, \alpha}
+  \VarAccentsAssign{w}{b, \beta}
+  \VarAccentsAssign{ww}{c, \Gamma}
+  \VA{a}\VA{\alpha}
+  \VA{b}\VA{\beta}
+  \VA{c}\VA{\Gamma}
+}
+
+\TEST{The table is shared by all accents}{
+  \VB{a}\VB{b}\VB{c}
+}
+
+\TEST{Surrounding spaces in the argument are ignored}{
+  \VA{ a }\VA{ \beta }\VA{  c}
+}
+
+\TEST{Spaces and line breaks in the assignment list}{
+  \VarAccentsAssign{w}{
+    d ,
+    \delta
+  }
+  \VA{d}\VA{\delta}
+}
+
+\TEST{Assigning a character again to the same variant is allowed}{
+  \VarAccentsAssign{w}{b}
+  \VarAccentsAssign{plain}{a, a}
+  \VA{a}\VA{b}
+}
+
+\TEST{plain is an empty prefix}{
+  \VarAccentsAssign{plain}{e}
+  \VB{e}
+}
+
+\END

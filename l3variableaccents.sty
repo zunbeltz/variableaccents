@@ -1,0 +1,157 @@
+%% l3variableaccents.sty
+%% ---------------------------------------------------------------------------
+%% Generic machinery for width-adaptive math accents (expl3).
+%%
+%% Based on a patch by Steven B. Segletes:
+%%   https://tex.stackexchange.com/questions/739965
+%%
+%% An adaptive accent comes in three widths, given by three commands that
+%% share a name and differ only in a prefix:
+%%
+%%     variant   prefix   example (accent name "bar")
+%%     -------   ------   ---------------------------
+%%     ww        ww       \wwbar
+%%     w         w        \wbar
+%%     plain     (none)   \bar
+%%
+%% Every supported base character is assigned to exactly one variant.
+%% An adaptive accent looks the character up and typesets the matching
+%% accent command.
+%%
+%% This package defines no accents and assigns no characters itself.
+%%
+%% User interface
+%% --------------
+%%   \NewVariableAccent{<command>}{<accent name>}
+%%       Define a new adaptive accent <command>{<char>}. The commands
+%%       \ww<name>, \w<name> and \<name> must exist.
+%%       Example: \NewVariableAccent\varbar{bar} uses \wwbar, \wbar, \bar.
+%%       The argument <char> is a single character (a letter or a control
+%%       sequence such as \alpha) and may contain surrounding spaces.
+%%
+%%   \VarAccentsAssign{<variant>}{<comma list of characters>}
+%%       Assign characters to a variant: ww, w or plain. The table is
+%%       shared by all adaptive accents.
+%%       Example: \VarAccentsAssign{w}{\ell, \hbar}
+%%       A character can belong to only one variant. Assigning it to a
+%%       different variant is a fatal error and stops compilation.
+%%
+%% Bad input
+%% ---------
+%% An unsupported character or a multi-token argument raises a LaTeX error
+%% (so it is visible in the log) and prints "ERROR: bad input: <input>"
+%% in the output. The input is printed verbatim, so math-only commands
+%% such as \vartheta in a bad argument do not break compilation.
+%% ---------------------------------------------------------------------------
+
+\NeedsTeXFormat{LaTeX2e}[2023-06-01]
+\ProvidesExplPackage{l3variableaccents}{2026-12-15}{1.1}
+  {Generic width-adaptive math accents}
+
+% ---------------------------------------------------------------------------
+% Variables
+% ---------------------------------------------------------------------------
+
+% Maps a character (as a string, e.g. "a" or "\delta ") to the prefix of
+% its accent variant: "ww", "w" or "" (plain).
+\prop_new:N \g__varaccents_variant_prop
+
+% Valid variant names mapped to their command prefix.
+\prop_const_from_keyval:Nn \c__varaccents_prefix_prop
+  { ww = ww , w = w , plain = { } }
+
+\tl_new:N  \l__varaccents_prefix_tl
+\tl_new:N  \l__varaccents_old_prefix_tl
+\str_new:N \l__varaccents_key_str
+
+% ---------------------------------------------------------------------------
+% Messages
+% ---------------------------------------------------------------------------
+
+\msg_new:nnnn { l3variableaccents } { bad-input }
+  { Bad~input~'#2'~for~#1. }
+  {
+    The~argument~must~be~a~single~supported~character.~
+    Add~it~with~\iow_char:N \\VarAccentsAssign~if~it~is~missing.
+  }
+
+\msg_new:nnn { l3variableaccents } { unknown-variant }
+  { Unknown~variant~'#1'.~Use~ww,~w~or~plain. }
+
+\msg_new:nnnn { l3variableaccents } { reassigned }
+  { Character~'#1'~is~already~assigned~to~variant~'#2';~cannot~assign~it~to~'#3'. }
+  {
+    A~character~may~belong~to~only~one~variant.~
+    Remove~one~of~the~two~\iow_char:N \\VarAccentsAssign~entries.
+  }
+
+% ---------------------------------------------------------------------------
+% Internal functions
+% ---------------------------------------------------------------------------
+
+% \__varaccents_assign:nn {<variant>} {<clist of characters>}
+% A character may belong to only one variant: assigning it to a different
+% variant than the one it already has is a fatal error (the run stops).
+% Repeating the same assignment is harmless and allowed.
+\cs_new_protected:Npn \__varaccents_assign:nn #1#2
+  {
+    \prop_get:NnNTF \c__varaccents_prefix_prop {#1} \l__varaccents_prefix_tl
+      {
+        \clist_map_inline:nn {#2}
+          {
+            \str_set:Ne \l__varaccents_key_str { \tl_to_str:n {##1} }
+            \prop_get:NVNT \g__varaccents_variant_prop \l__varaccents_key_str
+              \l__varaccents_old_prefix_tl
+              {
+                \tl_if_eq:NNF \l__varaccents_old_prefix_tl
+                  \l__varaccents_prefix_tl
+                  {
+                    \msg_fatal:nneee { l3variableaccents } { reassigned }
+                      { \l__varaccents_key_str }
+                      { \__varaccents_variant_name:V \l__varaccents_old_prefix_tl }
+                      { \__varaccents_variant_name:V \l__varaccents_prefix_tl }
+                  }
+              }
+            \prop_gput:NVV \g__varaccents_variant_prop
+              \l__varaccents_key_str \l__varaccents_prefix_tl
+          }
+      }
+      { \msg_error:nnn { l3variableaccents } { unknown-variant } {#1} }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVV }
+\cs_generate_variant:Nn \msg_fatal:nnnnn { nneee }
+
+% \__varaccents_variant_name:n {<prefix>}: user-facing name of a prefix.
+\cs_new:Npn \__varaccents_variant_name:n #1
+  { \tl_if_empty:nTF {#1} { plain } {#1} }
+\cs_generate_variant:Nn \__varaccents_variant_name:n { V }
+
+% \__varaccents_apply:Nnn <command> {<accent name>} {<argument>}
+% Looks up the variant of <argument> and typesets \<prefix><accent name>.
+% <command> is the user command, used only in the error message.
+\cs_new_protected:Npn \__varaccents_apply:Nnn #1#2#3
+  {
+    \str_set:Ne \l__varaccents_key_str { \tl_to_str:e { \tl_trim_spaces:n {#3} } }
+    \prop_get:NVNTF \g__varaccents_variant_prop \l__varaccents_key_str
+      \l__varaccents_prefix_tl
+      { \use:c { \l__varaccents_prefix_tl #2 } { \tl_trim_spaces:n {#3} } }
+      {
+        \msg_error:nnee { l3variableaccents } { bad-input }
+          { \token_to_str:N #1 } { \l__varaccents_key_str }
+        \mbox { ERROR:~bad~input:~\tl_to_str:n {#3} }
+      }
+  }
+\cs_generate_variant:Nn \tl_to_str:n { e }
+\cs_generate_variant:Nn \msg_error:nnnn { nnee }
+
+% ---------------------------------------------------------------------------
+% User commands
+% ---------------------------------------------------------------------------
+
+\NewDocumentCommand \VarAccentsAssign { m m }
+  { \__varaccents_assign:nn {#1} {#2} }
+
+\NewDocumentCommand \NewVariableAccent { m m }
+  { \NewDocumentCommand #1 { m } { \__varaccents_apply:Nnn #1 {#2} {##1} } }
+
+\endinput

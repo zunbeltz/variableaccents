@@ -1,0 +1,11 @@
+% Shared setup for the l3variableaccents tests.
+% Mock accent commands: instead of typesetting, they write
+% "<variant>(<argument>)" to the log, so the tests need no special fonts.
+\ExplSyntaxOn
+\cs_new_protected:Npn \MockAccent #1
+  {
+    \cs_new_protected:cpn { ww #1 } ##1 { \TYPE { ww#1 ( \tl_to_str:e {##1} ) } }
+    \cs_new_protected:cpn { w  #1 } ##1 { \TYPE { w#1 ( \tl_to_str:e {##1} ) } }
+    \cs_new_protected:cpn {    #1 } ##1 { \TYPE { #1 ( \tl_to_str:e {##1} ) } }
+  }
+\ExplSyntaxOff

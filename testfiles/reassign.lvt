@@ -1,0 +1,17 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{l3variableaccents}
+\input{helpers}
+\MockAccent{acc}
+\NewVariableAccent\VA{acc}
+\begin{document}
+\START
+
+\TEST{Moving a character to another variant is fatal}{
+  \VarAccentsAssign{w}{f}
+  \VarAccentsAssign{plain}{g, f}
+}
+
+\TYPE{NOT REACHED}
+
+\END
