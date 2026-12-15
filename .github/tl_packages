@@ -1,0 +1,33 @@
+# TeX Live packages for CI and releases (read by zauguin/install-texlive).
+#
+# Base system: plain TeX, LaTeX, pdfTeX and LuaTeX
+scheme-basic
+latex-bin
+luaotfload
+lualibs
+# Test framework and expl3
+l3build
+l3kernel
+l3backend
+l3packages
+# Documentation (l3doc and what it loads)
+makeindex
+lm
+amsfonts
+amsmath
+booktabs
+colortbl
+csquotes
+enumitem
+etoolbox
+fancyvrb
+hologo
+hyperref
+hypdoc
+underscore
+url
+alphalph
+psnfss
+tools
+graphics
+latex-firstaid

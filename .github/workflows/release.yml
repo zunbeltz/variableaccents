@@ -14,40 +14,12 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install TeX Live
-        uses: teatimeguest/setup-texlive-action@v3
+        uses: zauguin/install-texlive@v4
         with:
-          packages: |
-            scheme-basic
-            l3build
-            l3kernel
-            l3backend
-            l3packages
-            latex-bin
-            luaotfload
-            lualibs
-            makeindex
-            lm
-            amsfonts
-            amsmath
-            booktabs
-            colortbl
-            csquotes
-            enumitem
-            etoolbox
-            fancyvrb
-            hologo
-            hyperref
-            hypdoc
-            underscore
-            url
-            alphalph
-            psnfss
-            tools
-            graphics
-            latex-firstaid
+          package_file: .github/tl_packages
 
       - name: Check that the tag matches the package version
         run: |
@@ -65,13 +37,13 @@ jobs:
 
       - name: Upload test diffs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-diffs
           path: build/**/*.diff
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: variableaccents ${{ github.ref_name }}
           generate_release_notes: true
