@@ -84,9 +84,27 @@ The package is built and tested with
 l3build check            # run the tests (pdfTeX and LuaTeX)
 l3build doc              # typeset variableaccents.pdf
 l3build install --full   # install .sty, sources and PDF into TEXMFHOME
-l3build tag [version]    # write version and date into the .dtx
+l3build tag [version]    # set version and date in .dtx, build.lua, README
 l3build ctan             # build variableaccents-ctan.zip for upload
 ```
+
+GitHub Actions run the tests and build the documentation on every push
+(`.github/workflows/ci.yml`).
+
+### Making a release
+
+```sh
+l3build tag 1.1                       # version 1.1, today's date
+git commit -am "Release 1.1"
+git tag v1.1
+git push origin main v1.1
+```
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`. It checks that
+the tag matches the version in `build.lua` and the `.dtx`, runs the
+tests, builds `variableaccents-ctan.zip` and creates a GitHub release
+with the zip and `variableaccents.pdf` attached. Upload the same zip to
+CTAN at <https://ctan.org/upload>.
 
 The tests in `testfiles/` need no special fonts: the accent commands are
 mocks that write to the log (`testfiles/support/helpers.tex`). `errors`

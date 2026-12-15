@@ -1,0 +1,80 @@
+# Make a GitHub release when a version tag is pushed, e.g.
+#   git tag v1.0 && git push origin v1.0
+# The tag must match the version in build.lua and in the .dtx.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        uses: teatimeguest/setup-texlive-action@v3
+        with:
+          packages: |
+            scheme-basic
+            l3build
+            l3kernel
+            l3backend
+            l3packages
+            latex-bin
+            luaotfload
+            lualibs
+            makeindex
+            lm
+            amsfonts
+            amsmath
+            booktabs
+            colortbl
+            csquotes
+            enumitem
+            etoolbox
+            fancyvrb
+            hologo
+            hyperref
+            hypdoc
+            underscore
+            url
+            alphalph
+            psnfss
+            tools
+            graphics
+            latex-firstaid
+
+      - name: Check that the tag matches the package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          lua_version=$(sed -n 's/^version *= *"\([0-9.]*\)".*/\1/p' build.lua)
+          dtx_version=$(sed -n 's/^\\ProvidesExplPackage{variableaccents}{[0-9-]*}{\([0-9.]*\)}.*/\1/p' variableaccents.dtx)
+          echo "tag: $tag  build.lua: $lua_version  dtx: $dtx_version"
+          if [ "$tag" != "$lua_version" ] || [ "$tag" != "$dtx_version" ]; then
+            echo "::error::Tag v$tag does not match build.lua ($lua_version) and .dtx ($dtx_version). Run 'l3build tag $tag', commit, and move the tag to that commit."
+            exit 1
+          fi
+
+      - name: Build CTAN archive (runs the tests and typesets the documentation)
+        run: l3build ctan -q -H --show-log-on-error
+
+      - name: Upload test diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-diffs
+          path: build/**/*.diff
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: variableaccents ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            variableaccents-ctan.zip
+            variableaccents.pdf

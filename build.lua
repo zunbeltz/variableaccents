@@ -15,22 +15,31 @@ checkengines = {"pdftex", "luatex"}
 stdengine    = "pdftex"
 
 -- ---------------------------------------------------------------------
--- l3build tag: write version and date into the .dtx
+-- l3build tag: write version and date into all files that show them
 --   l3build tag        version and date above
 --   l3build tag 1.1    new version, today's date
--- Also update version/date above and in README.md.
 -- ---------------------------------------------------------------------
-tagfiles = {"*.dtx"}
+tagfiles = {"*.dtx", "build.lua", "README.md"}
 
 function update_tag(file, content, tagname, tagdate)
   tagname = tagname or version
   tagdate = tagdate or date
-  content = content:gsub(
-    "(\\ProvidesExplPackage{variableaccents}){[%d-]+}{[%d.]+}",
-    "%1{" .. tagdate .. "}{" .. tagname .. "}")
-  content = content:gsub(
-    "(\\date{Released )[%d-]+, version [%d.]+}",
-    "%1" .. tagdate .. ", version " .. tagname .. "}")
+  if file:match("%.dtx$") then
+    content = content:gsub(
+      "(\\ProvidesExplPackage{variableaccents}){[%d-]+}{[%d.]+}",
+      "%1{" .. tagdate .. "}{" .. tagname .. "}")
+    content = content:gsub(
+      "(\\date{Released )[%d-]+, version [%d.]+}",
+      "%1" .. tagdate .. ", version " .. tagname .. "}")
+  elseif file == "build.lua" then
+    content = content:gsub('\nversion = "[%d.]+"',
+                           '\nversion = "' .. tagname .. '"', 1)
+    content = content:gsub('\ndate    = "[%d-]+"',
+                           '\ndate    = "' .. tagdate .. '"', 1)
+  elseif file == "README.md" then
+    content = content:gsub("\nVersion [%d.]+, [%d-]+%.",
+                           "\nVersion " .. tagname .. ", " .. tagdate .. ".", 1)
+  end
   return content
 end
 
