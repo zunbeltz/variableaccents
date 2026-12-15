@@ -8,7 +8,6 @@ lualibs
 # Test framework and expl3
 l3build
 l3kernel
-l3backend
 l3packages
 # Documentation (l3doc and what it loads)
 makeindex
@@ -30,4 +29,4 @@ alphalph
 psnfss
 tools
 graphics
-latex-firstaid
+firstaid
