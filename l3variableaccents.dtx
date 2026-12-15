@@ -36,10 +36,12 @@
 %
 % \section{Introduction}
 %
-% Some math fonts provide each accent in several widths. MathTime
-% Professional~2, for example, has \cs{bar}, \cs{wbar} and \cs{wwbar}.
-% Which width looks right depends on the character under the accent: a
-% narrow \(i\) needs the normal accent, a wide \(W\) the widest one.
+% An accent often comes in more than one width. Even the standard fonts
+% have \cs{bar} and \cs{overline}, or \cs{hat} and \cs{widehat}: compare
+% \(\bar{i}\) with \(\overline{i}\), and \(\bar{W}\) with
+% \(\overline{W}\). Which width looks right depends on the character
+% under the accent: a narrow \(i\) needs the normal accent, a wide \(W\)
+% a wider one. Some math fonts provide a third, very wide, version.
 %
 % This package defines \emph{adaptive accents}: commands that take a
 % single character and typeset it with the accent width assigned to that
@@ -65,30 +67,39 @@
 %
 % \section{Example}
 %
-% With MathTime Professional~2, whose accents follow the default naming:
+% With the standard fonts there are two widths, so the |w| and |ww|
+% variants use the same command:
 % \begin{verbatim}
 % \usepackage{l3variableaccents}
-% \NewVariableAccent\barmtp{bar}      % \bar, \wbar, \wwbar
-% \VarAccentsAssign{plain}{a, i, \delta}
-% \VarAccentsAssign{w}{f, k, \alpha}
-% \VarAccentsAssign{ww}{m, W, \Gamma}
-% ...
-% $\barmtp{i} + \barmtp{\alpha} + \barmtp{W}$
+% \NewVariableAccent\vbar[w=\overline, ww=\overline]{bar}
+% \NewVariableAccent\vhat[plain=\hat, w=\widehat, ww=\widehat]{}
+% \VarAccentsAssign{plain}{i, x, \alpha}
+% \VarAccentsAssign{w}{m, W}
+% \VarAccentsAssign{ww}{\Gamma}
 % \end{verbatim}
+% \NewVariableAccent\vbar[w=\overline, ww=\overline]{bar}^^A
+% \NewVariableAccent\vhat[plain=\hat, w=\widehat, ww=\widehat]{}^^A
+% \VarAccentsAssign{plain}{i, x, \alpha}^^A
+% \VarAccentsAssign{w}{m, W}^^A
+% \VarAccentsAssign{ww}{\Gamma}^^A
+% \cs{vbar} keeps the default \cs{bar} for |plain| characters. The result:
+% \begin{center}
+%   \begin{tabular}{lcccccc}
+%     \toprule
+%     Input   & |i| & |x| & |\alpha| & |m| & |W| & |\Gamma| \\
+%     Variant & |plain| & |plain| & |plain| & |w| & |w| & |ww| \\
+%     \midrule
+%     \cs{vbar} & \(\vbar{i}\) & \(\vbar{x}\) & \(\vbar{\alpha}\)
+%              & \(\vbar{m}\) & \(\vbar{W}\) & \(\vbar{\Gamma}\) \\
+%     \cs{vhat} & \(\vhat{i}\) & \(\vhat{x}\) & \(\vhat{\alpha}\)
+%              & \(\vhat{m}\) & \(\vhat{W}\) & \(\vhat{\Gamma}\) \\
+%     \bottomrule
+%   \end{tabular}
+% \end{center}
 %
-% With the standard fonts, using \cs{hat} for narrow characters and
-% \cs{widehat} for wide ones:
-% \begin{verbatim}
-% \NewVariableAccent\demohat[plain=\hat, w=\widehat, ww=\widehat]{}
-% \VarAccentsAssign{plain}{i, x}
-% \VarAccentsAssign{w}{AB}
-% \end{verbatim}
-% \NewVariableAccent\demohat[plain=\hat, w=\widehat, ww=\widehat]{}^^A
-% \VarAccentsAssign{plain}{i, x}^^A
-% \VarAccentsAssign{w}{AB}^^A
-% gives \(\demohat{i}\), \(\demohat{x}\) and \(\demohat{AB}\). (A
-% ``character'' is any single token or braced group whose string form is
-% in the table; here |AB| has been assigned as one entry.)
+% With a font that has three widths named \cs[no-index]{\meta{name}},
+% \cs[no-index]{w\meta{name}} and \cs[no-index]{ww\meta{name}}, the name
+% alone is enough: |\NewVariableAccent\vbar{bar}|.
 %
 % \section{User interface}
 %
@@ -104,13 +115,14 @@
 %   Without the optional argument the variants use \cs[no-index]{\meta{accent
 %   name}}, \cs[no-index]{w\meta{accent name}} and \cs[no-index]{ww\meta{accent name}}:
 %   \begin{verbatim}
-%   \NewVariableAccent\barmtp{bar}      % \bar, \wbar, \wwbar
+%   \NewVariableAccent\varbar{bar}      % \bar, \wbar, \wwbar
 %   \end{verbatim}
 %
 %   The optional argument sets the command of a variant with the keys
 %   |plain|, |w| and |ww|. Variants without a key keep the default:
 %   \begin{verbatim}
-%   \NewVariableAccent\varbar[ww=\overline]{bar}   % \bar, \wbar, \overline
+%   \NewVariableAccent\varbar[w=\overline, ww=\overline]{bar}
+%                       % \bar, \overline, \overline
 %   \end{verbatim}
 %   If \meta{accent name} is empty, all three keys are required:
 %   \begin{verbatim}
