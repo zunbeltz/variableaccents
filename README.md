@@ -75,17 +75,27 @@ to catch mistakes in a book, but stops runs that use `-halt-on-error`.
 Set it as a package option, `\usepackage[bad-input=error]{l3variableaccents}`,
 or anywhere with `\VarAccentsSetup{bad-input=error}`.
 
-## Installation
+## Files and installation
 
-This folder is linked into the TeX tree:
+| File | Purpose |
+|---|---|
+| `l3variableaccents.dtx` | Source: code and documentation (l3doc). Edit this one. |
+| `l3variableaccents.ins` | Generates `l3variableaccents.sty` from the `.dtx`. |
+| `l3variableaccents.sty` | Generated; not in git. |
 
 ```sh
-ln -s ~/latex-packages/l3variableaccents ~/texmf/tex/latex/l3variableaccents
+tex l3variableaccents.ins      # generate the .sty here
+l3build doc                    # documentation: l3variableaccents.pdf
+l3build install --full         # .sty, .dtx/.ins and PDF into ~/texmf
+texdoc l3variableaccents       # open the installed documentation
 ```
 
-**Do not run `l3build install` while this link exists.** `install` first
-empties `~/texmf/tex/latex/l3variableaccents/`, which through the link is
-this folder, and deletes the sources.
+After changing the `.dtx`, run `l3build install` again so documents use
+the new version.
+
+Do not replace `~/texmf/tex/latex/l3variableaccents` with a symlink to
+this folder: `l3build install` empties that folder first and would delete
+the sources through the link.
 
 ## Tests
 

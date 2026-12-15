@@ -1,0 +1,466 @@
+% \iffalse meta-comment
+%
+% l3variableaccents: width-adaptive math accents (expl3).
+%
+% Based on a patch by Steven B. Segletes:
+%   https://tex.stackexchange.com/questions/739965
+%
+% The package is generated from this file with
+%   tex l3variableaccents.ins
+% and the documentation with
+%   l3build doc
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[full]{l3doc}
+\usepackage{l3variableaccents}
+\begin{document}
+  \DocInput{\jobname.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{^^A
+%   The \pkg{l3variableaccents} package\\ Width-adaptive math accents^^A
+% }
+% \author{^^A
+%   Zunbeltz Izaola^^A
+% }
+% \date{Released 2026-12-15}
+%
+% \maketitle
+%
+% \begin{documentation}
+%
+% \section{Introduction}
+%
+% Some math fonts provide each accent in several widths. MathTime
+% Professional~2, for example, has \cs{bar}, \cs{wbar} and \cs{wwbar}.
+% Which width looks right depends on the character under the accent: a
+% narrow \(i\) needs the normal accent, a wide \(W\) the widest one.
+%
+% This package defines \emph{adaptive accents}: commands that take a
+% single character and typeset it with the accent width assigned to that
+% character. Each accent has three \emph{variants}:
+% \begin{center}
+%   \begin{tabular}{lll}
+%     \toprule
+%     Variant & Meaning   & Default command \\
+%     \midrule
+%     |plain| & normal    & \cs[no-index]{\meta{name}}   \\
+%     |w|     & wide      & \cs[no-index]{w\meta{name}}  \\
+%     |ww|    & very wide & \cs[no-index]{ww\meta{name}} \\
+%     \bottomrule
+%   \end{tabular}
+% \end{center}
+% Every supported character is assigned to exactly one variant, in a
+% table shared by all adaptive accents.
+%
+% The package defines no accents and assigns no characters itself.
+%
+% The idea is based on a patch by Steven B. Segletes,
+% \url{https://tex.stackexchange.com/questions/739965}.
+%
+% \section{Example}
+%
+% With MathTime Professional~2, whose accents follow the default naming:
+% \begin{verbatim}
+% \usepackage{l3variableaccents}
+% \NewVariableAccent\barmtp{bar}      % \bar, \wbar, \wwbar
+% \VarAccentsAssign{plain}{a, i, \delta}
+% \VarAccentsAssign{w}{f, k, \alpha}
+% \VarAccentsAssign{ww}{m, W, \Gamma}
+% ...
+% $\barmtp{i} + \barmtp{\alpha} + \barmtp{W}$
+% \end{verbatim}
+%
+% With the standard fonts, using \cs{hat} for narrow characters and
+% \cs{widehat} for wide ones:
+% \begin{verbatim}
+% \NewVariableAccent\demohat[plain=\hat, w=\widehat, ww=\widehat]{}
+% \VarAccentsAssign{plain}{i, x}
+% \VarAccentsAssign{w}{AB}
+% \end{verbatim}
+% \NewVariableAccent\demohat[plain=\hat, w=\widehat, ww=\widehat]{}^^A
+% \VarAccentsAssign{plain}{i, x}^^A
+% \VarAccentsAssign{w}{AB}^^A
+% gives \(\demohat{i}\), \(\demohat{x}\) and \(\demohat{AB}\). (A
+% ``character'' is any single token or braced group whose string form is
+% in the table; here |AB| has been assigned as one entry.)
+%
+% \section{User interface}
+%
+% \begin{function}{\NewVariableAccent}
+%   \begin{syntax}
+%     \cs{NewVariableAccent} \meta{command} \oarg{variant commands} \marg{accent name}
+%   \end{syntax}
+%   Defines the adaptive accent \meta{command}, used as
+%   \meta{command}\marg{char}. \meta{char} is a single character: a
+%   letter or a control sequence such as \cs{alpha}. Spaces around it are
+%   ignored.
+%
+%   Without the optional argument the variants use \cs[no-index]{\meta{accent
+%   name}}, \cs[no-index]{w\meta{accent name}} and \cs[no-index]{ww\meta{accent name}}:
+%   \begin{verbatim}
+%   \NewVariableAccent\barmtp{bar}      % \bar, \wbar, \wwbar
+%   \end{verbatim}
+%
+%   The optional argument sets the command of a variant with the keys
+%   |plain|, |w| and |ww|. Variants without a key keep the default:
+%   \begin{verbatim}
+%   \NewVariableAccent\varbar[ww=\overline]{bar}   % \bar, \wbar, \overline
+%   \end{verbatim}
+%   If \meta{accent name} is empty, all three keys are required:
+%   \begin{verbatim}
+%   \NewVariableAccent\varhat[plain=\hat, w=\widehat, ww=\widehat]{}
+%   \end{verbatim}
+%   A value may be any tokens that take \meta{char} as their last
+%   argument; use braces for more than one token, e.g.\
+%   |ww={\overset{\sim}}|.
+%
+%   The variant commands are looked up when the accent is used, not when
+%   it is defined, so they may come from a package loaded later.
+%   \meta{command} must not exist yet.
+% \end{function}
+%
+% \begin{function}{\VarAccentsAssign}
+%   \begin{syntax}
+%     \cs{VarAccentsAssign} \marg{variant} \marg{comma list of characters}
+%   \end{syntax}
+%   Assigns characters to a \meta{variant}: |plain|, |w| or |ww|. The
+%   table is shared by all adaptive accents.
+%   \begin{verbatim}
+%   \VarAccentsAssign{w}{\ell, \hbar}
+%   \end{verbatim}
+%   A character belongs to only one variant. Assigning it to a
+%   different variant than the one it already has is a fatal error and
+%   stops the run. Assigning it again to the same variant is allowed.
+%   An unknown \meta{variant} is an error.
+% \end{function}
+%
+% \begin{function}{\VarAccentsSetup}
+%   \begin{syntax}
+%     \cs{VarAccentsSetup} \marg{options}
+%   \end{syntax}
+%   Sets the package options (Section~\ref{sec:options}) anywhere in the
+%   document.
+% \end{function}
+%
+% \section{Bad input}
+%
+% If \meta{char} is not in the table, or is more than one token, the
+% accent prints
+% \begin{quote}
+%   \texttt{ERROR: bad input: \meta{char}}
+% \end{quote}
+% in the document instead of an accent, and reports it in the log (see
+% the |bad-input| option). \meta{char} is printed verbatim, so a bad
+% argument containing a math-only command such as \cs{vartheta} does not
+% break compilation.
+%
+% \section{Options}
+% \label{sec:options}
+%
+% Options can be given when loading the package or later with
+% \cs{VarAccentsSetup}:
+% \begin{verbatim}
+% \usepackage[bad-input=error]{l3variableaccents}
+% \VarAccentsSetup{bad-input=warning}
+% \end{verbatim}
+%
+% \DescribeOption{bad-input}
+% \begin{description}
+%   \item[{\texttt{bad-input} = \texttt{warning}, \texttt{error} or \texttt{none}}]
+%     How bad input is reported in the log. The default is |warning|.
+%     |error| is useful to catch mistakes in a long document, but stops
+%     runs that use |-halt-on-error|.
+% \end{description}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{\pkg{l3variableaccents} implementation}
+%
+%    \begin{macrocode}
+%<*package>
+%    \end{macrocode}
+%
+%    \begin{macrocode}
+%<@@=varaccents>
+%    \end{macrocode}
+%
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}[2023-06-01]
+\ProvidesExplPackage{l3variableaccents}{2026-12-15}{1.3}
+  {Generic width-adaptive math accents}
+%    \end{macrocode}
+%
+% \subsection{Variables}
+%
+% \begin{variable}{\g_@@_variant_prop}
+%   Maps a character, as a string (|a| or |\delta |), to the prefix of
+%   its variant: |ww|, |w| or empty for |plain|.
+%    \begin{macrocode}
+\prop_new:N \g_@@_variant_prop
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{variable}{\c_@@_prefix_prop}
+%   The valid variant names, mapped to their command prefix.
+%    \begin{macrocode}
+\prop_const_from_keyval:Nn \c_@@_prefix_prop
+  { ww = ww , w = w , plain = { } }
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{variable}{\l_@@_bad_input_tl}
+%   How bad input is reported: |warning|, |error| or |none|. It is the
+%   middle part of the name of the \texttt{msg} function used.
+%    \begin{macrocode}
+\tl_new:N  \l_@@_bad_input_tl
+\tl_set:Nn \l_@@_bad_input_tl { warning }
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{variable}
+%   {\l_@@_cmd_plain_tl, \l_@@_cmd_w_tl, \l_@@_cmd_ww_tl}
+%   The variant commands given in the optional argument of
+%   \cs{NewVariableAccent}. They are copied to
+%   \cs[no-index]{g_@@_\meta{csname}_\meta{variant}_tl}, one per accent
+%   \cs[no-index]{\meta{csname}} and variant.
+%    \begin{macrocode}
+\tl_new:N \l_@@_cmd_plain_tl
+\tl_new:N \l_@@_cmd_w_tl
+\tl_new:N \l_@@_cmd_ww_tl
+%    \end{macrocode}
+% \end{variable}
+%
+% \begin{variable}
+%   {\l_@@_prefix_tl, \l_@@_old_prefix_tl, \l_@@_key_str}
+%   Scratch variables: the prefix of a variant, the prefix a character
+%   already has, and a character as a string (the key of
+%   \cs{g_@@_variant_prop}).
+%    \begin{macrocode}
+\tl_new:N  \l_@@_prefix_tl
+\tl_new:N  \l_@@_old_prefix_tl
+\str_new:N \l_@@_key_str
+%    \end{macrocode}
+% \end{variable}
+%
+% \subsection{Messages}
+%
+%    \begin{macrocode}
+\msg_new:nnnn { l3variableaccents } { bad-input }
+  { Bad~input~'#2'~for~#1. }
+  {
+    The~argument~must~be~a~single~supported~character.~
+    Add~it~with~\iow_char:N \\VarAccentsAssign~if~it~is~missing.
+  }
+
+\msg_new:nnn { l3variableaccents } { unknown-variant }
+  { Unknown~variant~'#1'.~Use~ww,~w~or~plain. }
+
+\msg_new:nnnn { l3variableaccents } { missing-command }
+  { No~command~for~variant~'#2'~of~#1. }
+  {
+    The~accent~name~is~empty,~so~every~variant~needs~a~command:~
+    give~the~keys~plain,~w~and~ww.
+  }
+
+\msg_new:nnnn { l3variableaccents } { reassigned }
+  {
+    Character~'#1'~is~already~assigned~to~variant~'#2';~
+    cannot~assign~it~to~'#3'.
+  }
+  {
+    A~character~may~belong~to~only~one~variant.~
+    Remove~one~of~the~two~\iow_char:N \\VarAccentsAssign~entries.
+  }
+%    \end{macrocode}
+%
+% \subsection{The character table}
+%
+% \begin{macro}{\@@_assign:nn}
+%   Takes a \meta{variant} and a comma list of characters, and adds the
+%   characters to \cs{g_@@_variant_prop}. A character already
+%   assigned to a different variant is a fatal error; repeating the same
+%   assignment is harmless.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_assign:nn #1#2
+  {
+    \prop_get:NnNTF \c_@@_prefix_prop {#1} \l_@@_prefix_tl
+      {
+        \clist_map_inline:nn {#2}
+          {
+            \str_set:Ne \l_@@_key_str { \tl_to_str:n {##1} }
+            \prop_get:NVNT \g_@@_variant_prop \l_@@_key_str
+              \l_@@_old_prefix_tl
+              {
+                \tl_if_eq:NNF \l_@@_old_prefix_tl
+                  \l_@@_prefix_tl
+                  {
+                    \msg_fatal:nneee { l3variableaccents } { reassigned }
+                      { \l_@@_key_str }
+                      { \@@_variant_name:V \l_@@_old_prefix_tl }
+                      { \@@_variant_name:V \l_@@_prefix_tl }
+                  }
+              }
+            \prop_gput:NVV \g_@@_variant_prop
+              \l_@@_key_str \l_@@_prefix_tl
+          }
+      }
+      { \msg_error:nnn { l3variableaccents } { unknown-variant } {#1} }
+  }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVV }
+\cs_generate_variant:Nn \msg_fatal:nnnnn { nneee }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[EXP]{\@@_variant_name:n, \@@_variant_name:V}
+%   The user-facing name of a variant \meta{prefix}: the prefix itself, or |plain| if
+%   it is empty.
+%    \begin{macrocode}
+\cs_new:Npn \@@_variant_name:n #1
+  { \tl_if_empty:nTF {#1} { plain } {#1} }
+\cs_generate_variant:Nn \@@_variant_name:n { V }
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{Defining accents}
+%
+% \begin{macro}{\@@_new:Nnn}
+%   Takes \meta{command}, \meta{keys} and \meta{accent name}. Reads the
+%   variant commands from \meta{keys} (in a group, so the
+%   |cmd| variables start empty), stores the command of each variant and
+%   defines \meta{command}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_new:Nnn #1#2#3
+  {
+    \group_begin:
+      \tl_clear:N \l_@@_cmd_plain_tl
+      \tl_clear:N \l_@@_cmd_w_tl
+      \tl_clear:N \l_@@_cmd_ww_tl
+      \keys_set:nn { l3variableaccents / accent } {#2}
+      \@@_store:Nnnn #1 { plain } { } {#3}
+      \@@_store:Nnnn #1 { w }     { w } {#3}
+      \@@_store:Nnnn #1 { ww }    { ww } {#3}
+    \group_end:
+    \NewDocumentCommand #1 { m } { \@@_apply:Nn #1 {##1} }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_store:Nnnn}
+%   Takes \meta{command}, \meta{variant}, \meta{prefix} and
+%   \meta{accent name}. Sets \cs[no-index]{g_@@_\meta{csname}_\meta{variant}_tl} to the key
+%   value given for \meta{variant}, or else to
+%   \cs{use:c}\marg{prefix\meta{accent name}}, so the command is looked
+%   up when used. An empty \meta{accent name} without a key value is an
+%   error.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_store:Nnnn #1#2#3#4
+  {
+    \tl_gclear_new:c { g_@@_ \cs_to_str:N #1 _ #2 _tl }
+    \tl_if_empty:cTF { l_@@_cmd_ #2 _tl }
+      {
+        \tl_if_blank:nTF {#4}
+          {
+            \msg_error:nnen { l3variableaccents } { missing-command }
+              { \token_to_str:N #1 } {#2}
+          }
+          {
+            \tl_gset:cn { g_@@_ \cs_to_str:N #1 _ #2 _tl }
+              { \use:c { #3 #4 } }
+          }
+      }
+      {
+        \tl_gset_eq:cc { g_@@_ \cs_to_str:N #1 _ #2 _tl }
+          { l_@@_cmd_ #2 _tl }
+      }
+  }
+\cs_generate_variant:Nn \msg_error:nnnn { nnen }
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{Using accents}
+%
+% \begin{macro}{\@@_apply:Nn}
+%   Takes \meta{command} and \meta{argument}. Looks up the variant of the trimmed \meta{argument} and passes it to
+%   the command stored for that variant of \meta{command}. Otherwise it
+%   reports bad input, with the message function selected by
+%   \cs{l_@@_bad_input_tl}, and prints the argument verbatim.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_apply:Nn #1#2
+  {
+    \str_set:Ne \l_@@_key_str { \tl_to_str:e { \tl_trim_spaces:n {#2} } }
+    \prop_get:NVNTF \g_@@_variant_prop \l_@@_key_str
+      \l_@@_prefix_tl
+      {
+        \tl_use:c
+          {
+            g_@@_ \cs_to_str:N #1 _
+            \@@_variant_name:V \l_@@_prefix_tl _tl
+          }
+          { \tl_trim_spaces:n {#2} }
+      }
+      {
+        \use:c { msg_ \l_@@_bad_input_tl :nnee }
+          { l3variableaccents } { bad-input }
+          { \token_to_str:N #1 } { \l_@@_key_str }
+        \mbox { ERROR:~bad~input:~\tl_to_str:n {#2} }
+      }
+  }
+\cs_generate_variant:Nn \tl_to_str:n { e }
+\cs_generate_variant:Nn \msg_error:nnnn   { nnee }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnee }
+\cs_generate_variant:Nn \msg_none:nnnn    { nnee }
+%    \end{macrocode}
+% \end{macro}
+%
+% \subsection{Options}
+%
+%    \begin{macrocode}
+\keys_define:nn { l3variableaccents }
+  {
+    bad-input .choices:nn = { warning , error , none }
+      { \tl_set_eq:NN \l_@@_bad_input_tl \l_keys_choice_tl } ,
+    bad-input .initial:n = warning ,
+  }
+\ProcessKeyOptions [ l3variableaccents ]
+%    \end{macrocode}
+%
+% The keys of the optional argument of \cs{NewVariableAccent}.
+%    \begin{macrocode}
+\keys_define:nn { l3variableaccents / accent }
+  {
+    plain .tl_set:N = \l_@@_cmd_plain_tl ,
+    w     .tl_set:N = \l_@@_cmd_w_tl ,
+    ww    .tl_set:N = \l_@@_cmd_ww_tl ,
+  }
+%    \end{macrocode}
+%
+% \subsection{User commands}
+%
+% \begin{macro}{\VarAccentsSetup, \VarAccentsAssign, \NewVariableAccent}
+%    \begin{macrocode}
+\NewDocumentCommand \VarAccentsSetup { m }
+  { \keys_set:nn { l3variableaccents } {#1} }
+
+\NewDocumentCommand \VarAccentsAssign { m m }
+  { \@@_assign:nn {#1} {#2} }
+
+\NewDocumentCommand \NewVariableAccent { m O{} m }
+  { \@@_new:Nnn #1 {#2} {#3} }
+%    \end{macrocode}
+% \end{macro}
+%
+%    \begin{macrocode}
+%</package>
+%    \end{macrocode}
+%
+% \end{implementation}
+%
+% \PrintIndex

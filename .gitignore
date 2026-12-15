@@ -2,3 +2,13 @@ build/
 *.log
 *.aux
 *.pdf
+*.glo
+*.gls
+*.hd
+*.idx
+*.ilg
+*.ind
+*.out
+*.toc
+# Generated from l3variableaccents.dtx by "tex l3variableaccents.ins"
+l3variableaccents.sty
