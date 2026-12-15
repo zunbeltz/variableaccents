@@ -1,0 +1,69 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Default commands from the accent name
+============================================================
+acc(a)
+wacc(b)
+wwacc(c)
+============================================================
+============================================================
+TEST 2: One key overrides one variant, the others keep the default
+============================================================
+acc(a)
+wacc(b)
+alt(c)
+============================================================
+============================================================
+TEST 3: All three keys and an empty name
+============================================================
+wwalt(a)
+alt(b)
+walt(c)
+============================================================
+============================================================
+TEST 4: A key value with several tokens
+============================================================
+prefix
+walt(b)
+============================================================
+============================================================
+TEST 5: Commands are looked up when used
+============================================================
+later(a)
+wlater(b)
+wwlater(c)
+============================================================
+============================================================
+TEST 6: Accents do not share their variant commands
+============================================================
+wwacc(c)
+alt(c)
+============================================================
+============================================================
+TEST 7: Empty name and a missing key
+============================================================
+! Package l3variableaccents Error: No command for variant 'w' of \VF.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+The accent name is empty, so every variant needs a command: give the keys plain, w and ww.
+acc(a)
+wwacc(c)
+============================================================
+============================================================
+TEST 8: Unknown key
+============================================================
+! LaTeX Error: The key 'l3variableaccents/accent/www' is unknown and is being ignored.
+For immediate help type H <return>.
+ ...                                              
+l. ...}
+The module 'l3variableaccents/accent' does not have a key called 'l3variableaccents/accent/www'.
+Check that you have spelled the key name correctly.
+wwacc(c)
+============================================================
+============================================================
+TEST 9: Bad input still reported with the command name
+============================================================
+Package l3variableaccents Warning: Bad input 'q' for \VB.
+============================================================

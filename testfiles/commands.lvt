@@ -1,0 +1,58 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{l3variableaccents}
+\input{helpers}
+\MockAccent{acc}
+\MockAccent{alt}
+\VarAccentsAssign{plain}{a}
+\VarAccentsAssign{w}{b}
+\VarAccentsAssign{ww}{c}
+% Defined here, not inside \TEST (which is a group).
+\NewVariableAccent\VA{acc}
+\NewVariableAccent\VB[ww=\alt]{acc}
+\NewVariableAccent\VC[plain=\wwalt, w=\alt, ww=\walt]{}
+\NewVariableAccent\VD[w={\TYPE{prefix}\walt}]{acc}
+\NewVariableAccent\VE{later}% \later etc. defined below
+\MockAccent{later}
+\begin{document}
+\START
+
+\TEST{Default commands from the accent name}{
+  \VA{a}\VA{b}\VA{c}
+}
+
+\TEST{One key overrides one variant, the others keep the default}{
+  \VB{a}\VB{b}\VB{c}
+}
+
+\TEST{All three keys and an empty name}{
+  \VC{a}\VC{b}\VC{c}
+}
+
+\TEST{A key value with several tokens}{
+  \VD{b}
+}
+
+\TEST{Commands are looked up when used}{
+  \VE{a}\VE{b}\VE{c}
+}
+
+\TEST{Accents do not share their variant commands}{
+  \VA{c}\VB{c}
+}
+
+\TEST{Empty name and a missing key}{
+  \NewVariableAccent\VF[plain=\acc, ww=\wwacc]{}
+  \VF{a}\VF{c}
+}
+
+\TEST{Unknown key}{
+  \NewVariableAccent\VG[www=\alt]{acc}
+  \VG{c}
+}
+
+\TEST{Bad input still reported with the command name}{
+  \setbox0=\hbox{\VB{q}}
+}
+
+\END

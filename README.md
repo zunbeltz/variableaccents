@@ -25,9 +25,9 @@ Based on a patch by Steven B. Segletes:
 $\varbar{a} \varbar{\alpha} \varbar{W}$
 ```
 
-- `\NewVariableAccent{<command>}{<name>}` defines `<command>{<char>}`,
-  which typesets `\<name>`, `\w<name>` or `\ww<name>` depending on the
-  variant of `<char>`.
+- `\NewVariableAccent{<command>}[<variant commands>]{<name>}` defines
+  `<command>{<char>}`, which typesets `<char>` with the command of its
+  variant. By default these are `\<name>`, `\w<name>` and `\ww<name>`.
 - `\VarAccentsAssign{<variant>}{<comma list>}` adds characters to the
   table. The table is shared by all adaptive accents.
 - A character belongs to only one variant. Moving it to a different
@@ -36,6 +36,29 @@ $\varbar{a} \varbar{\alpha} \varbar{W}$
 - An unsupported character or a multi-token argument prints
   `ERROR: bad input: <input>` in the document and writes a warning to the
   log.
+
+### Choosing the command of each variant
+
+The optional argument of `\NewVariableAccent` sets the command of a
+variant with the keys `plain`, `w` (wide) and `ww` (very wide). Variants
+without a key keep the default from `<name>`:
+
+```latex
+% \bar, \wbar and \overline instead of \wwbar
+\NewVariableAccent\varbar[ww=\overline]{bar}
+
+% No name: give all three commands
+\NewVariableAccent\varhat[plain=\hat, w=\widehat, ww=\widehat]{}
+
+% Several tokens: use braces
+\NewVariableAccent\vartilde[ww={\overset{\sim}}]{tilde}
+```
+
+- A value may be any tokens that take the character as their last
+  argument.
+- Commands are looked up when the accent is used, so they may be defined
+  after `\NewVariableAccent`, e.g. by a font package loaded later.
+- With an empty `<name>`, a missing key is an error.
 
 The package defines no accents and no characters itself. For example,
 `variable-accents.sty` uses it for the MathTime Professional 2 accents
@@ -74,6 +97,7 @@ mocks that write to the log (`testfiles/support/helpers.tex`).
 | `lookup` | Variant selection, shared table, spaces in arguments and lists, repeated assignments |
 | `errors` | Bad input (unsupported, several tokens, math command, empty), `bad-input` values set with `\VarAccentsSetup`, unknown variant |
 | `options` | `bad-input=error` as a package option |
+| `commands` | Variant commands from the optional argument of `\NewVariableAccent`: defaults, overrides, empty name, missing and unknown keys |
 | `reassign` | Moving a character to another variant stops the run |
 
 ```sh
